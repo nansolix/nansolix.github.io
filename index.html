@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Nansolix Studio - Portal Dokumentasi Aplikasi Web Offline, Utilitas Android, dan Alat Produktivitas Digital.">
+  <title>Nansolix Studio — Aplikasi Web Offline & Utilitas Digital</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-2: #8b5cf6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0 16px 48px;
+    }
+    .container { max-width: 820px; margin: 0 auto; }
+    header {
+      padding: 28px 0 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.5px; color: #fff; }
+    .brand span { color: var(--accent); }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      margin-left: 16px;
+      font-size: 0.9rem;
+    }
+    nav a:hover { color: #fff; }
+    .hero {
+      padding: 36px 0 28px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero h1 { font-size: 1.8rem; margin-bottom: 10px; line-height: 1.25; }
+    .hero p { color: var(--muted); font-size: 0.98rem; }
+    .section-title {
+      font-size: 1.2rem;
+      margin: 32px 0 16px;
+      color: #fff;
+      border-left: 3px solid var(--accent);
+      padding-left: 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      margin-bottom: 10px;
+      width: fit-content;
+    }
+    .card h3 { font-size: 1.08rem; margin-bottom: 8px; }
+    .card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 16px; }
+    .btn {
+      display: inline-block;
+      text-align: center;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .info-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .info-box p { margin-bottom: 10px; }
+    .social-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .social-links a {
+      background: #1f2937;
+      color: #e5e7eb;
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">NANSO<span>LIX</span></div>
+      <nav>
+        <a href="#aplikasi">Aplikasi</a>
+        <a href="#tentang">Tentang</a>
+        <a href="#privasi">Privacy Policy</a>
+        <a href="#kontak">Kontak</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>Pengembangan Aplikasi Web Offline & Utilitas Digital Ringan</h1>
+      <p>Nansolix merancang perangkat lunak produktivitas berbasis HTML5, Progressive Web App (PWA), dan utilitas ringan yang berjalan cepat dengan penyimpanan lokal tanpa ketergantungan server berat.</p>
+    </section>
+
+    <h2 id="aplikasi" class="section-title">Katalog & Dokumentasi Aplikasi</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">Web App & POS Offline</span>
+          <h3>Nansolix Kasir Manager</h3>
+          <p>Sistem pencatatan penjualan ritel dan warung mandiri berbasis browser. Mendukung pemindaian barcode kamera, kalkulasi margin otomatis, pencatatan piutang pelanggan, serta pencadangan data JSON/CSV lokal.</p>
+        </div>
+        <a class="btn" href="https://nansolix.github.io/nansolixpro/" target="_blank" rel="noopener">Buka Portal Dokumentasi</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag">Utilitas Produktivitas</span>
+          <h3>Nansolix QuickSwitch</h3>
+          <p>Alat bantu navigasi cepat antar-aplikasi untuk meningkatkan efisiensi kerja multi-tugas pada perangkat layar sentuh dengan antarmuka minimalis hemat daya.</p>
+        </div>
+        <a class="btn btn-outline" href="https://github.com/nansolix" target="_blank" rel="noopener">Lihat Repositori GitHub</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag">Web Audio Synthesizer</span>
+          <h3>Nansolix Darbuka & Hadroh Studio</h3>
+          <p>Instrumen perkusi digital interaktif berbasis Web Audio API dengan sequencer 16-ketukan, pola ritme tradisional siap pakai, serta ekspor pola ritme tanpa koneksi internet.</p>
+        </div>
+        <a class="btn btn-outline" href="https://github.com/nansolix" target="_blank" rel="noopener">Pelajari Fitur</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag">Asisten Konten</span>
+          <h3>Nansolix Content Studio</h3>
+          <p>Alat bantu penyusunan kerangka ide, manajemen catatan kreatif, dan pemformatan teks untuk kreator konten digital dengan tampilan mode gelap yang nyaman di mata.</p>
+        </div>
+        <a class="btn btn-outline" href="https://github.com/nansolix" target="_blank" rel="noopener">Pelajari Fitur</a>
+      </div>
+    </div>
+
+    <h2 id="tentang" class="section-title">Tentang Nansolix</h2>
+    <div class="info-box">
+      <p><strong>Nansolix</strong> adalah proyek pengembangan perangkat lunak independen yang berfokus pada efisiensi kode, desain antarmuka gelap (<em>dark-mode</em>), dan arsitektur <em>offline-first</em>. Seluruh aplikasi dirancang agar dapat diakses secara ringan melalui peramban modern maupun perangkat mobile.</p>
+    </div>
+
+    <h2 id="privasi" class="section-title">Kebijakan Privasi (Privacy Policy)</h2>
+    <div class="info-box">
+      <p><strong>1. Penyimpanan Data Lokal:</strong> Sebagian besar aplikasi web Nansolix menyimpan data pengguna langsung di peramban perangkat Anda menggunakan <em>localStorage</em>. Kami tidak mengumpulkan atau menjual data pribadi pengguna ke pihak ketiga.</p>
+      <p><strong>2. Layanan Pihak Ketiga & Iklan:</strong> Situs ini dapat menampilkan layanan periklanan pihak ketiga (seperti Monetag) untuk mendukung pengembangan proyek gratis. Mitra iklan dapat menggunakan cookie atau teknologi serupa untuk menayangkan iklan yang relevan sesuai kebijakan privasi masing-masing penyedia.</p>
+      <p><strong>3. Persetujuan:</strong> Dengan menggunakan situs web ini, Anda menyetujui kebijakan privasi dan ketentuan penggunaan yang berlaku.</p>
+    </div>
+
+    <h2 id="kontak" class="section-title">Kontak & Komunitas</h2>
+    <div class="info-box">
+      <p>Untuk pertanyaan teknis, laporan bug, atau masukan pengembangan fitur baru, hubungi saluran resmi Nansolix:</p>
+      <div class="social-links">
+        <a href="https://github.com/nansolix" target="_blank" rel="noopener">GitHub (@nansolix)</a>
+        <a href="https://whatsapp.com/channel/Nansolixprojek" target="_blank" rel="noopener">WhatsApp Channel (Nansolixprojek)</a>
+        <a href="https://facebook.com/Nansfx" target="_blank" rel="noopener">Facebook (Nansfx)</a>
+        <a href="https://instagram.com/nansf_x" target="_blank" rel="noopener">Instagram (@nansf_x)</a>
+      </div>
+    </div>
+
+    <footer>
+      &copy; 2026 Nansolix Studio. Hak Cipta Dilindungi.
+    </footer>
+  </div>
+</body>
+</html>
