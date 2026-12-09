@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nansolix Virtual Studio — Command Center & Blueprint (CEO: Mr Ns)</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --surface: #0e1420;
+      --surface-2: #141c2c;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f5f9;
+      --muted: #94a3b8;
+      --gold: #eab308;
+      --gold-soft: rgba(234, 179, 8, 0.14);
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* LOCK GATE */
+    #authGate {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: radial-gradient(circle at top, #131c2e 0%, #070a10 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .auth-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .auth-card h1 { font-size: 1.35rem; margin-bottom: 6px; }
+    .auth-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 18px; }
+
+    .auth-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .auth-input:focus { border-color: var(--gold); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary { width: 100%; background: var(--gold); color: #090c12; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.22); }
+    .btn-sm { padding: 7px 12px; font-size: 0.8rem; }
+
+    .auth-error {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .auth-hint {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .auth-hint code {
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #e2e8f0;
+    }
+
+    /* MAIN APP */
+    #appShell { display: none; padding-bottom: 64px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(7, 10, 16, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 0;
+    }
+
+    .brand-box { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-size: 1.12rem; font-weight: 800; letter-spacing: 0.03em; }
+    .role-pill {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+    }
+
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-tab {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-tab:hover { color: var(--text); background: var(--surface); }
+    .nav-tab.active {
+      color: #090c12;
+      background: var(--gold);
+    }
+
+    .hero-banner {
+      margin: 22px 0;
+      background: linear-gradient(135deg, #111a2e 0%, var(--surface) 65%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .hero-banner h2 { font-size: 1.45rem; margin-bottom: 6px; }
+    .hero-banner p { color: var(--muted); font-size: 0.9rem; max-width: 680px; }
+
+    .brand-switcher { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .brand-chip {
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .brand-chip.active {
+      color: var(--gold);
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      font-weight: 700;
+    }
+
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card h3 { font-size: 1.02rem; margin-bottom: 8px; }
+    .card p { font-size: 0.86rem; color: var(--muted); }
+
+    .kpi-num { font-size: 1.55rem; font-weight: 800; margin: 6px 0 4px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--emerald); }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+    }
+
+    .badge-gold { background: var(--gold-soft); color: var(--gold); }
+    .badge-green { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+    .badge-purple { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; }
+
+    .div-block { margin-bottom: 22px; }
+    .div-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .staff-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .staff-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.84rem;
+    }
+
+    .staff-name { font-weight: 700; color: #fff; }
+    .staff-role { color: var(--gold); font-size: 0.78rem; margin-bottom: 4px; }
+    .staff-task { color: var(--muted); font-size: 0.78rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .table-wrap { overflow-x: auto; }
+
+    .gate-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .gate-status {
+      font-size: 0.84rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      margin-top: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .hash-out {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: monospace;
+      font-size: 0.74rem;
+      word-break: break-all;
+      color: #93c5fd;
+    }
+  </style>
+</head>
+<body>
+  <!-- GERBANG KODE AKSES -->
+  <div id="authGate">
+    <div class="auth-card">
+      <div class="auth-badge">🔒 Restricted Virtual Studio</div>
+      <h1>Gerbang Akses Nansolix Studio</h1>
+      <p>Masukkan kode akses resmi untuk membuka ruang kerja virtual, struktur tim, jadwal, dan dashboard performa bulanan.</p>
+      <form id="authForm">
+        <input id="accessCodeInput" class="auth-input" type="password" placeholder="Masukkan kode akses..." autocomplete="off" required />
+        <div id="authError" class="auth-error">Kode akses tidak valid. Periksa kembali kode CEO atau Kru.</div>
+        <button type="submit" class="btn btn-primary">Masuk ke Command Center</button>
+      </form>
+      <div class="auth-hint">
+        <div>Kode CEO (Mr Ns): <code>NANSOLIX-CEO-2026</code></div>
+        <div style="margin-top:4px;">Kode Tim/Kru: <code>NANSOLIX-CREW</code></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="appShell">
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-box">
+          <span class="brand-title" id="topBrandName">NANSOLIX STUDIO</span>
+          <span class="role-pill" id="roleBadge">MODE AKSES</span>
+        </div>
+        <nav class="nav-tabs" id="navTabs">
+          <button class="nav-tab active" data-tab="overview">Ringkasan</button>
+          <button class="nav-tab" data-tab="team">Tim (30 Ahli)</button>
+          <button class="nav-tab" data-tab="spaces">Ruang Virtual</button>
+          <button class="nav-tab" data-tab="schedule">Jadwal & Gate</button>
+          <button class="nav-tab" data-tab="dashboard">Dashboard KPI</button>
+        </nav>
+        <div style="display:flex; gap:8px;">
+          <a href="../" class="btn btn-ghost btn-sm">← Situs Utama</a>
+          <button id="openHashModalBtn" class="btn btn-ghost btn-sm">Kode SHA-256</button>
+          <button id="lockBtn" class="btn btn-ghost btn-sm">Kunci</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <section class="hero-banner">
+        <div>
+          <span class="badge badge-gold">Cloud-Native • Tanpa Kantor Fisik</span>
+          <h2 id="heroBrandTitle" style="margin-top:8px;">Nansolix — Virtual Media &amp; Content House</h2>
+          <p id="heroBrandDesc">Dipimpin oleh <strong>CEO Mr Ns</strong> sebagai pengambil keputusan utama dan eksekutor lapangan. Seluruh koordinasi, riset, editing, dan analitik berjalan terstruktur di ruang kerja virtual.</p>
+          <div class="brand-switcher" id="brandSwitcher">
+            <button class="brand-chip active" data-name="Nansolix">Nansolix</button>
+            <button class="brand-chip" data-name="Nansolix Studio">Nansolix Studio</button>
+            <button class="brand-chip" data-name="Nansolix Pictures">Nansolix Pictures</button>
+            <button class="brand-chip" data-name="Nansolix Cloud Media">Nansolix Cloud Media</button>
+          </div>
+        </div>
+        <div class="card" style="min-width:240px;">
+          <div class="badge badge-green">Fokus Eksekutif (Mr Ns)</div>
+          <p style="margin-top:8px; color:var(--text); font-weight:600;">1. Approval Gate (Naskah, Talent, Final Cut)</p>
+          <p style="color:var(--text); font-weight:600; margin-top:4px;">2. Eksekusi &amp; Penyutradaraan Lapangan</p>
+          <p style="margin-top:8px; font-size:0.78rem;">Operasional harian &amp; teknis didelegasikan ke 30 spesialis.</p>
+        </div>
+      </section>
+
+      <!-- TAB 1: RINGKASAN -->
+      <section id="tab-overview" class="section-panel active">
+        <div class="grid-4" style="margin-bottom:18px;">
+          <div class="card">
+            <div class="badge">Total Tenaga Ahli</div>
+            <div class="kpi-num">30 Spesialis</div>
+            <div class="kpi-sub">5 Divisi Terkoordinasi</div>
+          </div>
+          <div class="card">
+            <div class="badge badge-gold">Ruang Kerja Virtual</div>
+            <div class="kpi-num">6 Ruang</div>
+            <div class="kpi-sub">0 Biaya Sewa Gedung Kantor</div>
+          </div>
+          <div class="card">
+            <div class="badge badge-green">Target Rilis</div>
+            <div class="kpi-num">4 Episode / Bln</div>
+            <div class="kpi-sub">+ 16 Klip Vertikal Turunan</div>
+          </div>
+          <div class="card">
+            <div class="badge badge-purple">Titik Persetujuan CEO</div>
+            <div class="kpi-num">3 Approval Gate</div>
+            <div class="kpi-sub">Efisien &amp; Terukur</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Rubrik Konten Lintas-Industri</h3>
+            <p>Menjaga identitas "bernilai dan berkelas" di berbagai topik tanpa kehilangan arah:</p>
+            <table style="margin-top:10px;">
+              <thead>
+                <tr><th>Rubrik</th><th>Cakupan</th><th>Standar Kualitas</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Drama &amp; Narasi</strong></td>
+                  <td>Fiksi pendek, antologi, konflik emosional tajam</td>
+                  <td>Sinematografi sinematik &amp; dialog natural</td>
+                </tr>
+                <tr>
+                  <td><strong>Eksplorasi &amp; Bisnis</strong></td>
+                  <td>Bedah industri, studi kasus, fenomena sosial</td>
+                  <td>Data terverifikasi &amp; alur cerita kuat</td>
+                </tr>
+                <tr>
+                  <td><strong>Figur &amp; Perspektif</strong></td>
+                  <td>Profil tokoh, diskusi mendalam lintas bidang</td>
+                  <td>Audio jernih &amp; sudut pandang segar</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Prinsip Kerja Tanpa Kantor Fisik</h3>
+            <p>Seluruh pra-riset, penulisan, penyimpanan aset cloud, penyuntingan, dan pelaporan dilakukan secara remote. Lokasi fisik hanya disewa/disiapkan secara situasional saat <strong>Mr Ns</strong> turun eksekusi syuting lapangan.</p>
+            <div class="gate-status" style="margin-top:14px;">
+              <strong>Keunggulan Utama:</strong> Biaya tetap rendah, rekrutmen talenta terbaik tidak terbatas kota, dan waktu <strong>Mr Ns</strong> terfokus pada keputusan bernilai tinggi.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TIM 30 AHLI -->
+      <section id="tab-team" class="section-panel">
+        <div id="teamContainer"></div>
+      </section>
+
+      <!-- TAB 3: RUANG VIRTUAL -->
+      <section id="tab-spaces" class="section-panel">
+        <div class="grid-3">
+          <div class="card">
+            <span class="badge badge-gold">Ruang 01</span>
+            <h3 style="margin-top:8px;">Executive Boardroom (Mr Ns)</h3>
+            <p>Ruang tinjauan naskah final, persetujuan casting/lokasi, review final cut, dan keputusan anggaran bulanan.</p>
+          </div>
+          <div class="card">
+            <span class="badge">Ruang 02</span>
+            <h3 style="margin-top:8px;">Writers' &amp; Research Room</h3>
+            <p>Pusat riset industri, penyusunan premis, draf naskah drama/dokumenter, dan penyusunan pitch deck 1 halaman.</p>
+          </div>
+          <div class="card">
+            <span class="badge badge-purple">Ruang 03</span>
+            <h3 style="margin-top:8px;">Cloud Editing &amp; Color Suite</h3>
+            <p>Ruang penyuntingan video, color grading seragam, sound scoring, serta produksi thumbnail dan klip pendek.</p>
+          </div>
+          <div class="card">
+            <span class="badge">Ruang 04</span>
+            <h3 style="margin-top:8px;">Casting &amp; Pre-Prod Hub</h3>
+            <p>Pengelolaan database talenta/aktor, survei lokasi (recce), perizinan syuting, RAB, dan call sheet.</p>
+          </div>
+          <div class="card">
+            <span class="badge badge-green">Ruang 05</span>
+            <h3 style="margin-top:8px;">Mobile Field Unit (Lapangan)</h3>
+            <p>Unit kamera, lighting, dan audio bergerak di lokasi syuting tempat <strong>Mr Ns</strong> memimpin penyutradaraan langsung.</p>
+          </div>
+          <div class="card">
+            <span class="badge">Ruang 06</span>
+            <h3 style="margin-top:8px;">Distribution &amp; Analytics War Room</h3>
+            <p>Penjadwalan tayang YouTube, optimasi retensi/CTR, kemitraan sponsor, dan penyusunan laporan KPI bulanan.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: JADWAL & APPROVAL GATE -->
+      <section id="tab-schedule" class="section-panel">
+        <div class="card" style="margin-bottom:18px;">
+          <h3>Jadwal Mingguan Utama (Fokus CEO Mr Ns &amp; Alur Produksi)</h3>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table>
+              <thead>
+                <tr><th>Hari</th><th>Aktivitas Tim (30 Ahli)</th><th>Peran CEO (Mr Ns)</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Senin – Selasa</strong></td>
+                  <td>Riset topik, penulisan naskah episode baru, penyusunan RAB &amp; pitch deck.</td>
+                  <td><strong>Gate 1:</strong> Tinjau &amp; setujui naskah + anggaran.</td>
+                </tr>
+                <tr>
+                  <td><strong>Rabu – Kamis</strong></td>
+                  <td>Lock lokasi &amp; talenta, susun call sheet, editing episode minggu lalu.</td>
+                  <td><strong>Gate 2:</strong> Setujui pilihan talenta &amp; lokasi syuting.</td>
+                </tr>
+                <tr>
+                  <td><strong>Jumat</strong></td>
+                  <td>Finalisasi cut episode tayang + persiapan teknis lapangan.</td>
+                  <td><strong>Gate 3 &amp; Eksekusi:</strong> Approve final cut + pimpin syuting lapangan.</td>
+                </tr>
+                <tr>
+                  <td><strong>Sabtu – Minggu</strong></td>
+                  <td>Backup footage, rough cut awal, upload &amp; distribusi klip pendek.</td>
+                  <td>Opsional / waktu istirahat atau tinjauan singkat.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Simulator Persetujuan CEO (Approval Gate)</h3>
+          <p>Uji alur persetujuan episode sebelum dijadwalkan produksi atau tayang (hanya aktif penuh untuk sesi akses CEO).</p>
+          <div class="gate-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <strong>Episode Pilot #01: "Di Balik Layar Industri Lokal" (Dokumenter Bisnis)</strong>
+                <div style="font-size:0.78rem; color:var(--muted);">Status saat ini: <span id="gateStatusLabel">Menunggu Keputusan Gate 1 (Naskah &amp; RAB)</span></div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="approveGateBtn" class="btn btn-primary btn-sm" style="width:auto;">Setujui Tahap Ini</button>
+                <button id="reviseGateBtn" class="btn btn-ghost btn-sm">Minta Revisi</button>
+                <button id="resetGateBtn" class="btn btn-ghost btn-sm">Reset</button>
+              </div>
+            </div>
+            <div id="gateLog" class="gate-status">Log: Menunggu tinjauan Mr Ns pada Gate 1.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: DASHBOARD KPI -->
+      <section id="tab-dashboard" class="section-panel">
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h3>Executive Monthly KPI Dashboard</h3>
+              <p>Pantau performa konten lintas-rubrik dan efisiensi produksi bulanan.</p>
+            </div>
+            <select id="rubricFilter" class="auth-input" style="width:auto; margin:0; padding:8px 12px; font-size:0.84rem;">
+              <option value="all">Semua Rubrik</option>
+              <option value="drama">Drama &amp; Narasi</option>
+              <option value="bisnis">Eksplorasi &amp; Bisnis</option>
+              <option value="figur">Figur &amp; Perspektif</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:16px;">
+          <div class="card">
+            <div class="badge">Watch Time Bulanan</div>
+            <div class="kpi-num" id="kpiWatchTime">18.400 Jam</div>
+            <div class="kpi-sub">+22% vs Bulan Lalu</div>
+          </div>
+          <div class="card">
+            <div class="badge badge-green">Rata-Rata Retensi</div>
+            <div class="kpi-num" id="kpiRetention">54,8%</div>
+            <div class="kpi-sub">Target minimum: 45%</div>
+          </div>
+          <div class="card">
+            <div class="badge badge-gold">Biaya / Menit Jadi</div>
+            <div class="kpi-num" id="kpiCostPerMin">Rp 1,45 jt</div>
+            <div class="kpi-sub">Terkendali sesuai RAB</div>
+          </div>
+          <div class="card">
+            <div class="badge badge-purple">Pendapatan (Ad + Sponsor)</div>
+            <div class="kpi-num" id="kpiRevenue">Rp 84,5 jt</div>
+            <div class="kpi-sub">+18% vs Target</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Matriks Performa per Rubrik (Bulan Berjalan)</h3>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table>
+              <thead>
+                <tr><th>Rubrik</th><th>Episode Tayang</th><th>Retensi Rata-Rata</th><th>Watch Time</th><th>Status</th></tr>
+              </thead>
+              <tbody id="kpiTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODAL GENERATOR SHA-256 -->
+  <div id="hashModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Generator Hash SHA-256 Kode Akses</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin:6px 0 12px;">Hitung nilai SHA-256 untuk kode akses baru Anda.</p>
+      <input id="rawCodeInput" class="auth-input" type="text" placeholder="Ketik kode baru, misal: MRNS-VIP-2026" />
+      <button id="genHashBtn" class="btn btn-primary btn-sm">Hitung SHA-256</button>
+      <div id="hashOutput" class="hash-out">Hash akan muncul di sini...</div>
+      <div style="margin-top:14px; text-align:right;">
+        <button id="closeHashModalBtn" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // SHA-256 default:
+    // CEO (NANSOLIX-CEO-2026) & CREW (NANSOLIX-CREW)
+    const HASH_CEO = "3e3e441628e642e69c5b485b3578a50f20c318c7d4196b20935650c2b93e9719";
+    const HASH_CREW = "c2b238c5a189b55c7822f0a173256d575267a42c57e1f79003cf634d56262a64";
+
+    async function sha256Hex(text) {
+      const enc = new TextEncoder().encode(text.trim());
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    const divisions = [
+      {
+        name: "1. Divisi Kreatif & Naskah",
+        lead: "Raka Pramana (Head of Content)",
+        members: [
+          ["Raka Pramana", "Head of Content", "Menjaga arah cerita & kualitas naskah"],
+          ["Nadia Kusuma", "Lead Scriptwriter (Drama)", "Menulis naskah drama & dialog karakter"],
+          ["Dimas Wijaya", "Senior Writer (Dokumenter/Bisnis)", "Menyusun riset & alur cerita industri"],
+          ["Tari Anggraini", "Story & Hook Strategist", "Merancang pembuka 30 detik & konflik utama"],
+          ["bagas Pratama", "Fact & Data Researcher", "Memverifikasi data, regulasi & sumber riset"],
+          ["Salsa Maharani", "Pitch Deck & Treatment Lead", "Meringkas ide menjadi ringkasan 1 halaman"]
+        ]
+      },
+      {
+        name: "2. Divisi Produksi & Operasional Lapangan",
+        lead: "Hendra Saputra (Line Producer)",
+        members: [
+          ["Hendra Saputra", "Line Producer", "Mengelola anggaran, jadwal & kesiapan syuting"],
+          ["Dian Permata", "Production Manager", "Koordinasi lintas kru sebelum & saat syuting"],
+          ["Fajar Nugroho", "Location & Permit Scout", "Survei lokasi (recce) & perizinan syuting"],
+          ["Ayu Lestari", "Casting & Talent Coordinator", "Menyeleksi aktor, narasumber & jadwal talenta"],
+          ["Bima Sakti", "Art & Wardobe Lead", "Menyiapkan properti, set & busana berkelas"],
+          ["Kevin Darmawan", "Field Logistics & Call Sheet", "Menyusun call sheet & logistik lapangan"]
+        ]
+      },
+      {
+        name: "3. Divisi Teknis & Pascaproduksi",
+        lead: "Yusuf Hakim (Director of Photography)",
+        members: [
+          ["Yusuf Hakim", "Director of Photography", "Komposisi visual & arahan kamera"],
+          ["Aldi Firmansyah", "Camera Operator A", "Pengambilan gambar utama di lapangan"],
+          ["Gilang Ramadhan", "Camera Operator B / Gimbal", "Angle dinamis & B-roll pendukung"],
+          ["Reza Mahendra", "Gaffer / Lighting Lead", "Tata cahaya sinematik & clean interview"],
+          ["Putri Handayani", "Production Sound Mixer", "Perekaman audio lapangan jernih"],
+          ["Indra Gunawan", "Lead Video Editor", "Penyusunan assembly, rough cut & fine cut"],
+          ["Maya Safira", "Colorist", "Color grading konsisten sesuai standar brand"],
+          ["Arif Rahman", "Sound Designer & Scorer", "Mixing audio, efek & musik latar"],
+          ["Citra Wulandari", "Motion & Thumbnail Designer", "Grafis pendukung & thumbnail berkelas"],
+          ["Hafiz Alamsyah", "Short-Form Clip Editor", "Adaptasi video utama ke klip vertikal"]
+        ]
+      },
+      {
+        name: "4. Divisi Distribusi, Monetisasi & Analitik",
+        lead: "Nisa Rahmawati (Channel & Growth Lead)",
+        members: [
+          ["Nisa Rahmawati", "Channel & Growth Lead", "Strategi rilis & pertumbuhan kanal"],
+          ["Eko Prasetyo", "Publishing & SEO Specialist", "Judul, deskripsi, subtitle & jadwal tayang"],
+          ["Larasati Dewi", "Brand & Partnership Lead", "Kemitraan sponsor & integrasi brand"],
+          ["Taufik Hidayat", "Data & Retention Analyst", "Analisis retensi, CTR & laporan bulanan"]
+        ]
+      },
+      {
+        name: "5. Divisi Legal, Keuangan & Arsip Cloud",
+        lead: "Dewi Sartika (Finance & Legal Ops)",
+        members: [
+          ["Dewi Sartika", "Finance & Budget Controller", "Pencatatan RAB, realisasi biaya & arus kas"],
+          ["Rizky Aditya", "Contract & Rights Coordinator", "Kontrak talenta, lisensi musik & hak cipta"],
+          ["Vina Melani", "Cloud Media Librarian", "Arsip footage, proyek & backup terstruktur"],
+          ["Doni Kurniawan", "Executive Admin & Coordinator", "Notulensi, agenda Mr Ns & alur dokumen"]
+        ]
+      }
+    ];
+
+    function renderTeam() {
+      const container = document.getElementById("teamContainer");
+      container.innerHTML = divisions.map(div => `
+        <div class="div-block card">
+          <div class="div-header">
+            <h3>${div.name}</h3>
+            <span class="badge badge-gold">Koordinator: ${div.lead}</span>
+          </div>
+          <div class="staff-list">
+            ${div.members.map(([name, role, task]) => `
+              <div class="staff-item">
+                <div class="staff-name">${name}</div>
+                <div class="staff-role">${role}</div>
+                <div class="staff-task">${task}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    const kpiData = [
+      { key: "drama", label: "Drama & Narasi", eps: 1, retention: "58,2%", watchTime: "7.200 Jam", status: "Unggul" },
+      { key: "bisnis", label: "Eksplorasi & Bisnis", eps: 2, retention: "53,4%", watchTime: "7.800 Jam", status: "Stabil" },
+      { key: "figur", label: "Figur & Perspektif", eps: 1, retention: "51,9%", watchTime: "3.400 Jam", status: "Bertumbuh" }
+    ];
+
+    function renderKpi(filter = "all") {
+      const tbody = document.getElementById("kpiTableBody");
+      const rows = filter === "all" ? kpiData : kpiData.filter(item => item.key === filter);
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r.label}</strong></td>
+          <td>${r.eps} Episode</td>
+          <td>${r.retention}</td>
+          <td>${r.watchTime}</td>
+          <td><span class="badge badge-green">${r.status}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    let currentRole = null;
+
+    function unlockApp(role) {
+      currentRole = role;
+      sessionStorage.setItem("nansolix_studio_role", role);
+      document.getElementById("authGate").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+      document.getElementById("roleBadge").textContent = role === "CEO" ? "CEO • MR NS" : "STUDIO CREW";
+    }
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const inputVal = document.getElementById("accessCodeInput").value;
+      const hex = await sha256Hex(inputVal);
+      const errEl = document.getElementById("authError");
+      if (hex === HASH_CEO) {
+        errEl.style.display = "none";
+        unlockApp("CEO");
+      } else if (hex === HASH_CREW) {
+        errEl.style.display = "none";
+        unlockApp("CREW");
+      } else {
+        errEl.style.display = "block";
+      }
+    });
+
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("nansolix_studio_role");
+      currentRole = null;
+      document.getElementById("accessCodeInput").value = "";
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("authGate").style.display = "flex";
+    });
+
+    // Tabs
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Brand name switcher
+    document.querySelectorAll(".brand-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".brand-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        const chosen = chip.dataset.name;
+        document.getElementById("topBrandName").textContent = chosen.toUpperCase();
+        document.getElementById("heroBrandTitle").textContent = `${chosen} — Virtual Media & Content House`;
+      });
+    });
+
+    // Approval Gate simulator
+    const gateSteps = [
+      "Gate 1 (Naskah & RAB)",
+      "Gate 2 (Talenta & Lokasi)",
+      "Gate 3 (Final Cut & Rilis)",
+      "Selesai — Siap Tayang"
+    ];
+    let gateIdx = 0;
+
+    function updateGateUI(note) {
+      document.getElementById("gateStatusLabel").textContent = gateSteps[gateIdx];
+      document.getElementById("gateLog").textContent = note;
+    }
+
+    document.getElementById("approveGateBtn").addEventListener("click", () => {
+      if (currentRole !== "CEO") {
+        updateGateUI("Akses ditolak: Tombol persetujuan hanya berlaku untuk sesi CEO (Mr Ns).");
+        return;
+      }
+      if (gateIdx < gateSteps.length - 1) {
+        const doneStep = gateSteps[gateIdx];
+        gateIdx++;
+        updateGateUI(`Disetujui oleh Mr Ns pada ${doneStep}. Lanjut ke ${gateSteps[gateIdx]}.`);
+      } else {
+        updateGateUI("Seluruh Approval Gate telah disetujui.");
+      }
+    });
+
+    document.getElementById("reviseGateBtn").addEventListener("click", () => {
+      if (currentRole !== "CEO") {
+        updateGateUI("Catatan revisi hanya dapat diterbitkan oleh sesi CEO (Mr Ns).");
+        return;
+      }
+      updateGateUI(`Mr Ns meminta revisi pada ${gateSteps[gateIdx]} sebelum lanjut ke tahap berikutnya.`);
+    });
+
+    document.getElementById("resetGateBtn").addEventListener("click", () => {
+      gateIdx = 0;
+      updateGateUI("Log: Menunggu tinjauan Mr Ns pada Gate 1.");
+    });
+
+    document.getElementById("rubricFilter").addEventListener("change", (e) => {
+      renderKpi(e.target.value);
+    });
+
+    // Hash modal
+    const modal = document.getElementById("hashModal");
+    document.getElementById("openHashModalBtn").addEventListener("click", () => modal.style.display = "flex");
+    document.getElementById("closeHashModalBtn").addEventListener("click", () => modal.style.display = "none");
+    document.getElementById("genHashBtn").addEventListener("click", async () => {
+      const raw = document.getElementById("rawCodeInput").value;
+      if (!raw.trim()) return;
+      document.getElementById("hashOutput").textContent = await sha256Hex(raw);
+    });
+
+    renderTeam();
+    renderKpi("all");
+
+    const savedRole = sessionStorage.getItem("nansolix_studio_role");
+    if (savedRole === "CEO" || savedRole === "CREW") {
+      unlockApp(savedRole);
+    }
+  </script>
+</body>
+</html>
+
