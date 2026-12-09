@@ -1,3 +1,7 @@
+self.addEventListener("install", () => {
+  self.skipWaiting();
+});
+
 self.options = {
     "domain": "5gvci.com",
     "zoneId": 12445123
